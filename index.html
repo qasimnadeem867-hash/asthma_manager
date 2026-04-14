@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asthma Severity Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0ede8;
+    --surface: #faf9f7;
+    --surface2: #fff;
+    --text: #1a1814;
+    --text2: #5a5650;
+    --text3: #9a9590;
+    --border: rgba(0, 0, 0, 0.1);
+    --border2: rgba(0, 0, 0, 0.18);
+    --accent: #1d6e4e;
+    --accent-light: #e1f5ee;
+    --danger: #c0392b;
+    --danger-light: #fdf0ef;
+    --amber: #d4860a;
+    --amber-light: #fef7e8;
+    --radius: 12px;
+    --radius-sm: 7px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #151718;
+    --surface: #1b1f21;
+    --surface2: #24292b;
+    --text: #f4efe9;
+    --text2: #d0c7bb;
+    --text3: #9f968c;
+    --border: rgba(255, 255, 255, 0.08);
+    --border2: rgba(255, 255, 255, 0.16);
+    --accent: #5fc8a1;
+    --accent-light: #17382e;
+    --danger-light: #3a2221;
+    --amber-light: #3a3220;
+  }
+
+  body {
+    font-family: "DM Sans", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .header {
+    background: var(--text);
+    color: #fff;
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before,
+  .header::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .header::before {
+    top: -60px;
+    right: -60px;
+    width: 200px;
+    height: 200px;
+  }
+
+  .header::after {
+    bottom: -80px;
+    left: 40px;
+    width: 160px;
+    height: 160px;
+  }
+
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: start;
+    flex-wrap: wrap;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 1.2rem;
+  }
+
+  .header-badge .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4cd9a0;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .header h1 {
+    font-family: "DM Serif Display", serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 0.6rem;
+  }
+
+  .header p {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.65);
+    max-width: 560px;
+    line-height: 1.6;
+  }
+
+  .model-info {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .theme-toggle {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 0.65rem 1rem;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .model-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .model-stat .val {
+    font-size: 22px;
+    font-weight: 600;
+    color: #4cd9a0;
+  }
+
+  .model-stat .lbl {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .steps {
+    display: flex;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+
+  .step-btn {
+    flex: 1;
+    padding: 0.85rem 0.5rem;
+    text-align: center;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text3);
+    border-right: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+
+  .step-btn:last-child { border-right: none; }
+  .step-btn.active { background: var(--text); color: #fff; }
+
+  .step-btn .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--border);
+    font-size: 11px;
+    margin-right: 6px;
+    font-weight: 600;
+  }
+
+  .step-btn.active .num { background: rgba(255, 255, 255, 0.2); }
+  .step-btn.done .num { background: var(--accent); color: #fff; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-title {
+    font-family: "DM Serif Display", serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 0.3rem;
+  }
+
+  .section-desc {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 1.5rem;
+  }
+
+  .form-card,
+  .result-card,
+  .kbs-card {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text3);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-card-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+  }
+
+  .field-hint {
+    font-size: 11px;
+    color: var(--text3);
+    line-height: 1.4;
+  }
+
+  .form-group input[type="number"],
+  .form-group input[type="text"],
+  .form-group select {
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-family: "DM Sans", sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+  }
+
+  .form-group input[type="number"]:focus,
+  .form-group input[type="text"]:focus,
+  .form-group select:focus {
+    border-color: var(--accent);
+  }
+
+  .toggle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .toggle-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .toggle-item.on {
+    background: var(--accent-light);
+    border-color: var(--accent);
+  }
+
+  .toggle-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border2);
+  }
+
+  .toggle-item.on .toggle-dot { background: var(--accent); }
+
+  .toggle-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+  }
+
+  .toggle-item.on .toggle-label { color: var(--accent); }
+
+  .btn-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-sm);
+    font-family: "DM Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.18s;
+  }
+
+  .btn-primary {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text2);
+    border-color: var(--border2);
+  }
+
+  .btn-predict {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    padding: 1rem 2rem;
+    font-size: 15px;
+  }
+
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .error-box {
+    background: var(--danger-light);
+    border: 1px solid #f5c6c6;
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    font-size: 13px;
+    color: var(--danger);
+    margin-top: 1rem;
+    display: none;
+  }
+
+  .result-hero {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .result-hero.mild {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .result-hero.moderate {
+    border-color: #e8c46b;
+    background: var(--amber-light);
+  }
+
+  .result-hero.severe {
+    border-color: #e74c3c;
+    background: var(--danger-light);
+  }
+
+  .result-label {
+    font-family: "DM Serif Display", serif;
+    font-size: 2rem;
+    font-weight: 400;
+    margin-bottom: 0.4rem;
+  }
+
+  .result-sub {
+    font-size: 14px;
+    color: var(--text3);
+  }
+
+  .confidence-bar-wrap { margin-top: 1.5rem; }
+
+  .confidence-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .confidence-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .confidence-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+    background: var(--accent);
+  }
+
+  .result-hero.severe .confidence-fill { background: var(--danger); }
+  .result-hero.moderate .confidence-fill { background: var(--amber); }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+  }
+
+  .sc-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-bottom: 4px;
+  }
+
+  .sc-val {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .factor-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .factor-name { font-size: 13px; min-width: 160px; color: var(--text2); }
+  .factor-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .factor-bar { height: 100%; background: var(--amber); }
+  .factor-pct {
+    font-size: 12px;
+    min-width: 40px;
+    text-align: right;
+    color: var(--text3);
+    font-weight: 600;
+  }
+
+  .kbs-card-title {
+    font-family: "DM Serif Display", serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+  }
+
+  .kbs-item {
+    background: #f5f3ee;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .review-table {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem 1rem;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .review-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  .disclaimer {
+    background: var(--amber-light);
+    border: 1px solid #f5d06b;
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    font-size: 12px;
+    color: #7a5500;
+    margin-top: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 760px) {
+    .form-grid,
+    .review-table,
+    .stats-row {
+      grid-template-columns: 1fr;
+    }
+    .steps { flex-direction: column; }
+    .step-btn { border-right: none; border-bottom: 1px solid var(--border); }
+    .step-btn:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="header-badge"><span class="dot"></span> AI-Powered • Random Forest</div>
+      <!-- <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()">Dark Mode</button>   -->
+    </div>
+    <h1>Asthma Severity Classification</h1>
+    <p>Enter patient data to access asthma risk using a machine learning model trained on clinical health records</p>
+    <div class="model-info">
+      <div class="model-stat"><span class="val" id="stat-accuracy">--</span><span class="lbl">Accuracy</span></div>
+      <div class="model-stat"><span class="val" id="stat-trees">--</span><span class="lbl">Trees</span></div>
+      <div class="model-stat"><span class="val">10</span><span class="lbl">Features</span></div>
+      <div class="model-stat"><span class="val" id="stat-rows">1,500</span><span class="lbl">Rows Used</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="steps">
+    <button class="step-btn active" onclick="goStep(0)"><span class="num">1</span>Demographics</button>
+    <button class="step-btn" onclick="goStep(1)"><span class="num">2</span>Lung Function</button>
+    <button class="step-btn" onclick="goStep(2)"><span class="num">3</span>Symptoms</button>
+    <button class="step-btn" onclick="goStep(3)"><span class="num">4</span>Review & Result</button>
+  </div>
+
+  <div class="section active" id="sec-0">
+    <p class="section-title">Patient Demographics</p>
+    <p class="section-desc">Enter the core characteristics used by the trained model.</p>
+
+    <div class="form-card">
+      <div class="form-card-title">Personal Info</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="FullName" placeholder="Enter full name">
+          <div class="field-hint">Required vital information for the patient record.</div>
+        </div>
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="Age" min="0" max="120" placeholder="Enter age">
+          <div class="field-hint">Accepted range: 0 to 120 years.</div>
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select id="Gender">
+            <option value="" selected disabled>Select gender</option>
+            <option value="0">Female</option>
+            <option value="1">Male</option>
+          </select>
+          <div class="field-hint">Allowed values: Female or Male.</div>
+        </div>
+        <div class="form-group">
+          <label>BMI</label>
+          <input type="number" id="BMI" min="5" max="80" step="0.1" placeholder="Enter BMI">
+          <div class="field-hint">Accepted range: 5 to 80 kg/m2.</div>
+        </div>
+        <div class="form-group">
+          <label>Smoking</label>
+          <select id="Smoking">
+            <option value="" selected disabled>Select smoking status</option>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+          <div class="field-hint">Allowed values: No or Yes.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goStep(1)">Continue</button>
+      <!-- <button class="btn btn-outline" onclick="loadSample('mild')">Load Mild Case</button>
+      <button class="btn btn-outline" onclick="loadSample('moderate')">Load Moderate Case</button>
+      <button class="btn btn-outline" onclick="loadSample('severe')">Load Severe Case</button> -->
+    </div>
+  </div>
+
+  <div class="section" id="sec-1">
+    <p class="section-title">Lung Function</p>
+    <p class="section-desc">These values strongly influence the classifier and recommendation layer.</p>
+
+    <div class="form-card">
+      <div class="form-card-title">Measured Values</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Oxygen Level (%)</label>
+          <input type="number" id="Oxygen_Level" min="30" max="105" step="0.1" placeholder="Enter oxygen level percentage">
+          <div class="field-hint">Accepted range: 30 to 105 percent. Very low values are allowed and treated as critical.</div>
+        </div>
+        <div class="form-group">
+          <label>FEV1 (%)</label>
+          <input type="number" id="FEV1" min="5" max="150" step="0.1" placeholder="Enter FEV1 percentage">
+          <div class="field-hint">Accepted range: 5 to 150 percent.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(0)">Back</button>
+      <button class="btn btn-primary" onclick="goStep(2)">Continue</button>
+    </div>
+  </div>
+
+  <div class="section" id="sec-2">
+    <p class="section-title">Current Symptoms</p>
+    <p class="section-desc">Select each symptom currently present for the patient. Each symptom is recorded as a Yes or No value.</p>
+
+    <div class="form-card">
+      <div class="form-card-title">Symptom Checklist</div>
+      <div class="toggle-grid">
+        <div class="toggle-item" id="t-Cough" onclick="toggleItem('Cough')">
+          <div class="toggle-dot"></div>
+          <div class="toggle-label">Cough</div>
+        </div>
+        <div class="toggle-item" id="t-Wheezing" onclick="toggleItem('Wheezing')">
+          <div class="toggle-dot"></div>
+          <div class="toggle-label">Wheezing</div>
+        </div>
+        <div class="toggle-item" id="t-Breathlessness" onclick="toggleItem('Breathlessness')">
+          <div class="toggle-dot"></div>
+          <div class="toggle-label">Breathlessness</div>
+        </div>
+        <div class="toggle-item" id="t-Night_Symptoms" onclick="toggleItem('Night_Symptoms')">
+          <div class="toggle-dot"></div>
+          <div class="toggle-label">Night Symptoms</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(1)">Back</button>
+      <button class="btn btn-primary" onclick="renderReview(); goStep(3)">Continue</button>
+    </div>
+  </div>
+
+  <div class="section" id="sec-3">
+    <p class="section-title">Review and Analyze</p>
+    <p class="section-desc">Check the inputs before running the trained severity classifier.</p>
+
+    <div class="form-card">
+      <div class="form-card-title">Entered Values</div>
+      <div class="review-table" id="review-table"></div>
+    </div>
+
+    <div id="error-box" class="error-box"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(2)">Back</button>
+      <button class="btn btn-predict" id="predict-btn" onclick="runPrediction()">Analyze Severity</button>
+      <button class="btn btn-outline" onclick="resetForm()">Reset</button>
+    </div>
+
+    <div id="results" class="hidden" style="margin-top: 2rem;">
+      <div id="result-hero" class="result-hero">
+        <div class="form-card-title" style="margin-bottom:0.75rem;">Assessment Result</div>
+        <div class="result-sub" id="patient-name">-</div>
+        <div class="result-label" id="result-label">-</div>
+        <div class="result-sub" id="result-sub">-</div>
+        <div class="confidence-bar-wrap">
+          <div class="confidence-label">
+            <span>Confidence</span>
+            <span id="conf-pct">-</span>
+          </div>
+          <div class="confidence-bar">
+            <div class="confidence-fill" id="conf-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="sc-label">Mild</div>
+          <div class="sc-val" id="prob-mild">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Moderate</div>
+          <div class="sc-val" id="prob-moderate">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Severe</div>
+          <div class="sc-val" id="prob-severe">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Risk Level</div>
+          <div class="sc-val" id="risk-level">-</div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="form-card-title">Top Contributing Factors</div>
+        <div id="factors-list"></div>
+      </div>
+
+      <div class="kbs-card">
+        <div class="kbs-card-title">Training Range Notes</div>
+        <div id="training-notes-list"></div>
+      </div>
+
+      <div class="kbs-card">
+        <div class="kbs-card-title">Triggered Guidelines</div>
+        <div id="guidelines-list"></div>
+      </div>
+
+      <div class="kbs-card">
+        <div class="kbs-card-title">Rules Triggered</div>
+        <div id="rules-list"></div>
+      </div>
+
+      <div class="kbs-card">
+        <div class="kbs-card-title">Patient Recommendations</div>
+        <div id="recommendations-list"></div>
+      </div>
+
+      <div class="disclaimer">
+        This tool is for educational and research use only. It does not replace diagnosis, emergency triage, or treatment decisions by a licensed clinician.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = "http://localhost:5000";
+
+const toggleVals = {
+  Cough: 0,
+  Wheezing: 0,
+  Breathlessness: 0,
+  Night_Symptoms: 0
+};
+
+const SAMPLE_CASES = {
+  mild: {
+    Age: 28,
+    Gender: 0,
+    BMI: 22.3,
+    Smoking: 0,
+    Oxygen_Level: 98.0,
+    FEV1: 93.0,
+    Cough: 0,
+    Wheezing: 0,
+    Breathlessness: 0,
+    Night_Symptoms: 0
+  },
+  moderate: {
+    Age: 40,
+    Gender: 1,
+    BMI: 26.0,
+    Smoking: 0,
+    Oxygen_Level: 93.0,
+    FEV1: 76.0,
+    Cough: 1,
+    Wheezing: 1,
+    Breathlessness: 0,
+    Night_Symptoms: 1
+  },
+  severe: {
+    Age: 61,
+    Gender: 1,
+    BMI: 31.5,
+    Smoking: 1,
+    Oxygen_Level: 88.0,
+    FEV1: 48.0,
+    Cough: 1,
+    Wheezing: 1,
+    Breathlessness: 1,
+    Night_Symptoms: 1
+  }
+};
+
+function goStep(step) {
+  document.querySelectorAll(".section").forEach((section, index) => {
+    section.classList.toggle("active", index === step);
+  });
+
+  document.querySelectorAll(".step-btn").forEach((button, index) => {
+    button.classList.toggle("active", index === step);
+    button.classList.toggle("done", index < step);
+    const number = button.querySelector(".num");
+    if (!number) return;
+    number.textContent = index < step ? "✓" : String(index + 1);
+  });
+}
+
+function toggleItem(key) {
+  toggleVals[key] = toggleVals[key] ? 0 : 1;
+  const element = document.getElementById(`t-${key}`);
+  element.classList.toggle("on", !!toggleVals[key]);
+}
+
+function syncToggles() {
+  Object.keys(toggleVals).forEach((key) => {
+    const element = document.getElementById(`t-${key}`);
+    if (element) {
+      element.classList.toggle("on", !!toggleVals[key]);
+    }
+  });
+}
+
+function collectData() {
+  const getValue = (id) => parseFloat(document.getElementById(id).value);
+  return {
+    FullName: document.getElementById("FullName").value.trim(),
+    Age: getValue("Age"),
+    Gender: getValue("Gender"),
+    BMI: getValue("BMI"),
+    Smoking: getValue("Smoking"),
+    "Oxygen_Level (%)": getValue("Oxygen_Level"),
+    "FEV1 (%)": getValue("FEV1"),
+    Cough: toggleVals.Cough,
+    Wheezing: toggleVals.Wheezing,
+    Breathlessness: toggleVals.Breathlessness,
+    Night_Symptoms: toggleVals.Night_Symptoms
+  };
+}
+
+function readableValue(key, value) {
+  if (key === "FullName") return value;
+  if (["Gender"].includes(key)) return value === 1 ? "Male" : "Female";
+  if (["Smoking", "Cough", "Wheezing", "Breathlessness", "Night_Symptoms"].includes(key)) {
+    return value === 1 ? "Yes" : "No";
+  }
+  return value;
+}
+
+function renderReview() {
+  const data = collectData();
+  const review = document.getElementById("review-table");
+  review.innerHTML = Object.entries(data).map(([key, value]) => `
+    <div class="review-line">
+      <span>${key}</span>
+      <strong>${readableValue(key, value)}</strong>
+    </div>
+  `).join("");
+}
+
+function loadSample(kind) {
+  const data = SAMPLE_CASES[kind];
+  document.getElementById("FullName").value = kind === "mild" ? "Sara Khan" : kind === "moderate" ? "Ali Raza" : "Ahmed Malik";
+  document.getElementById("Age").value = data.Age;
+  document.getElementById("Gender").value = data.Gender;
+  document.getElementById("BMI").value = data.BMI;
+  document.getElementById("Smoking").value = data.Smoking;
+  document.getElementById("Oxygen_Level").value = data.Oxygen_Level;
+  document.getElementById("FEV1").value = data.FEV1;
+  toggleVals.Cough = data.Cough;
+  toggleVals.Wheezing = data.Wheezing;
+  toggleVals.Breathlessness = data.Breathlessness;
+  toggleVals.Night_Symptoms = data.Night_Symptoms;
+  syncToggles();
+  renderReview();
+}
+
+function showList(targetId, items, emptyText) {
+  const target = document.getElementById(targetId);
+  if (!items || items.length === 0) {
+    target.innerHTML = `<div class="kbs-item">${emptyText}</div>`;
+    return;
+  }
+  target.innerHTML = items.map(item => `<div class="kbs-item">${item}</div>`).join("");
+}
+
+function showResults(data) {
+  const severityClass = data.risk_level.toLowerCase();
+  const hero = document.getElementById("result-hero");
+  hero.className = `result-hero ${severityClass}`;
+
+  document.getElementById("patient-name").textContent = `Patient: ${data.patient_name}`;
+  document.getElementById("result-label").textContent = data.label;
+  document.getElementById("result-sub").textContent = data.summary;
+  document.getElementById("conf-pct").textContent = `${data.confidence}%`;
+  document.getElementById("risk-level").textContent = data.risk_level;
+
+  setTimeout(() => {
+    document.getElementById("conf-fill").style.width = `${data.confidence}%`;
+  }, 80);
+
+  const probabilities = data.class_probabilities || {};
+  document.getElementById("prob-mild").textContent = `${((probabilities.Mild || 0) * 100).toFixed(1)}%`;
+  document.getElementById("prob-moderate").textContent = `${((probabilities.Moderate || 0) * 100).toFixed(1)}%`;
+  document.getElementById("prob-severe").textContent = `${((probabilities.Severe || 0) * 100).toFixed(1)}%`;
+
+  const factors = data.top_risk_factors || [];
+  const maxImportance = Math.max(...factors.map(item => item.importance), 0.0001);
+  document.getElementById("factors-list").innerHTML = factors.map(item => `
+    <div class="factor-row">
+      <div class="factor-name">${item.feature}</div>
+      <div class="factor-bar-wrap">
+        <div class="factor-bar" style="width:${((item.importance / maxImportance) * 100).toFixed(0)}%"></div>
+      </div>
+      <div class="factor-pct">${(item.importance * 100).toFixed(1)}%</div>
+    </div>
+  `).join("");
+
+  showList("training-notes-list", data.training_range_notes, "All entered numeric values are within the model's observed training range.");
+  showList("guidelines-list", data.guidelines_triggered, "No guideline notes were triggered.");
+  showList("rules-list", data.kbs_rules, "No major rule-based flags were triggered.");
+  showList("recommendations-list", data.recommendations, "No extra patient recommendations returned.");
+
+  document.getElementById("results").classList.remove("hidden");
+}
+
+async function runPrediction() {
+  const button = document.getElementById("predict-btn");
+  const errorBox = document.getElementById("error-box");
+  errorBox.style.display = "none";
+  renderReview();
+  button.disabled = true;
+  button.textContent = "Analyzing...";
+
+  try {
+    const response = await fetch(`${API_BASE}/predict`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(collectData())
+    });
+    const payload = await response.json();
+    if (!response.ok || payload.error) {
+      throw new Error(payload.error || "Prediction failed");
+    }
+    showResults(payload);
+  } catch (error) {
+    errorBox.style.display = "block";
+    errorBox.textContent = `Error: ${error.message}. Make sure the Flask backend is running on http://localhost:5000.`;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Analyze Severity";
+  }
+}
+
+async function loadEvaluationSummary() {
+  try {
+    const response = await fetch("./evaluation_report.json");
+    if (!response.ok) return;
+    const report = await response.json();
+    document.getElementById("stat-accuracy").textContent = `${(report.accuracy * 100).toFixed(1)}%`;
+    document.getElementById("stat-trees").textContent = report.selected_model ? report.selected_model.n_estimators : "--";
+    document.getElementById("stat-rows").textContent = report.dataset_rows_used || "1,500";
+  } catch (error) {
+    console.warn("Unable to load evaluation summary", error);
+  }
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  const toggle = document.getElementById("theme-toggle");
+  if (toggle) {
+    toggle.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+  }
+  try {
+    localStorage.setItem("theme", theme);
+  } catch (error) {
+    console.warn("Unable to save theme preference", error);
+  }
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  applyTheme(current === "dark" ? "light" : "dark");
+}
+
+function initializeTheme() {
+  let savedTheme = "light";
+  try {
+    savedTheme = localStorage.getItem("theme") || "light";
+  } catch (error) {
+    console.warn("Unable to read theme preference", error);
+  }
+  applyTheme(savedTheme);
+}
+
+function resetForm() {
+  document.getElementById("FullName").value = "";
+  document.getElementById("Age").value = "";
+  document.getElementById("Gender").value = "";
+  document.getElementById("BMI").value = "";
+  document.getElementById("Smoking").value = "";
+  document.getElementById("Oxygen_Level").value = "";
+  document.getElementById("FEV1").value = "";
+  toggleVals.Cough = 0;
+  toggleVals.Wheezing = 0;
+  toggleVals.Breathlessness = 0;
+  toggleVals.Night_Symptoms = 0;
+  syncToggles();
+  document.getElementById("review-table").innerHTML = "";
+  document.getElementById("error-box").style.display = "none";
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("conf-fill").style.width = "0%";
+  goStep(0);
+}
+
+syncToggles();
+initializeTheme();
+resetForm();
+loadEvaluationSummary();
+</script>
+</body>
+</html>

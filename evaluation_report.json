@@ -1,0 +1,99 @@
+{
+  "dataset_rows_used": 1355,
+  "features": [
+    "Age",
+    "BMI",
+    "Oxygen_Level (%)",
+    "FEV1 (%)",
+    "Gender",
+    "Smoking",
+    "Cough",
+    "Wheezing",
+    "Breathlessness",
+    "Night_Symptoms"
+  ],
+  "model_features": [
+    "Age",
+    "BMI",
+    "Oxygen_Level (%)",
+    "FEV1 (%)",
+    "Gender",
+    "Smoking",
+    "Cough",
+    "Wheezing",
+    "Breathlessness",
+    "Night_Symptoms",
+    "SymptomCount",
+    "LowOxygenFlag",
+    "CriticalOxygenFlag",
+    "LowFEV1Flag",
+    "SevereFEV1Flag",
+    "FEV1_Oxygen_Product",
+    "BMI_Age_Product",
+    "Smoking_Symptom_Burden",
+    "RespiratoryBurden",
+    "Oxygen_minus_FEV1"
+  ],
+  "classes": [
+    "Mild",
+    "Moderate",
+    "Severe"
+  ],
+  "accuracy": 0.8376,
+  "selected_model": {
+    "n_estimators": 400,
+    "min_samples_leaf": 2,
+    "max_depth": null,
+    "class_weight": "balanced_subsample"
+  },
+  "classification_report": {
+    "Mild": {
+      "precision": 0.9156626506024096,
+      "recall": 0.8085106382978723,
+      "f1-score": 0.8587570621468926,
+      "support": 94.0
+    },
+    "Moderate": {
+      "precision": 0.816,
+      "recall": 0.8292682926829268,
+      "f1-score": 0.8225806451612904,
+      "support": 123.0
+    },
+    "Severe": {
+      "precision": 0.7777777777777778,
+      "recall": 0.9074074074074074,
+      "f1-score": 0.8376068376068376,
+      "support": 54.0
+    },
+    "accuracy": 0.8376383763837638,
+    "macro avg": {
+      "precision": 0.8364801427933958,
+      "recall": 0.8483954461294022,
+      "f1-score": 0.8396481816383402,
+      "support": 271.0
+    },
+    "weighted avg": {
+      "precision": 0.8429530965189169,
+      "recall": 0.8376383763837638,
+      "f1-score": 0.8381230716878814,
+      "support": 271.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      76,
+      18,
+      0
+    ],
+    [
+      7,
+      102,
+      14
+    ],
+    [
+      0,
+      5,
+      49
+    ]
+  ]
+}

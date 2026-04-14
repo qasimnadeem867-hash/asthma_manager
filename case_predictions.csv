@@ -1,0 +1,4 @@
+case_name,Age,Gender,BMI,Smoking,Oxygen_Level (%),FEV1 (%),Cough,Wheezing,Breathlessness,Night_Symptoms,predicted_severity,confidence,prob_Mild,prob_Moderate,prob_Severe
+Likely mild profile,28,0,22.3,0,98.0,93.0,0,0,0,0,Mild,0.968580135648699,0.968580135648699,0.03141986435130086,0.0
+Moderate symptom profile,40,1,26.0,0,93.0,76.0,1,1,0,1,Moderate,0.7839667291208038,0.16201096280689556,0.7839667291208038,0.05402230807230047
+Severe exacerbation profile,61,1,31.5,1,88.0,48.0,1,1,1,1,Severe,0.9498313611303392,0.0,0.05016863886966081,0.9498313611303392
